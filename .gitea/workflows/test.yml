@@ -1,0 +1,36 @@
+name: Unit tests
+
+on:
+  push:
+    branches:
+      - master
+  
+jobs:
+
+  go_test:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: true
+      matrix:
+        year:
+          - '2026'
+        day:
+          - '01'
+          - '02'
+          - '03'
+    permissions:
+      contents: read
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v7
+    
+    - name: Set up golang
+      uses: actions/setup-go@v7
+      with:
+        go-version-file: 'go.mod'
+    
+    - name: Run tests
+      run: go test "${{ matrix.year }}/${{ matrix.day }}/dec${{ matrix.day }}.go" "${{ matrix.year }}/${{ matrix.day }}/dec${{ matrix.day }}_test.go"
