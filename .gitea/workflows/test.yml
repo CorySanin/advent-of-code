@@ -22,7 +22,7 @@ jobs:
     
     - name: Define unit testing matrix
       id: matrix
-      run: ./matrix_maker/distribution/golang.js >> "$GITHUB_OUTPUT"
+      run: ./matrix_maker/distribution/golang.js "${{ env.YEARS }}" >> "$GITHUB_OUTPUT"
 
   go_test:
     name: Unit tests
