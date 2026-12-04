@@ -80,6 +80,10 @@ func solvePuzzle2(lines []string) int {
 
 func main() {
 	lines := common.GetLines(common.ReadFile())
+	timer := common.StartTime()
 	log.Printf("answer 1: %d", solvePuzzle1(lines))
+	timer.AndTime()
+	timer = common.StartTime()
 	log.Printf("answer 2: %d", solvePuzzle2(lines))
+	timer.AndTime()
 }

@@ -4,6 +4,7 @@ import (
 	"log"
 	"os"
 	"strings"
+	"time"
 )
 
 func Check(e error) {
@@ -24,4 +25,19 @@ func ReadFile() string {
 
 func GetLines(input string) []string {
 	return strings.Split(input, "\n")
+}
+
+type TimeGuy struct {
+	startTime time.Time
+}
+
+func StartTime() TimeGuy {
+	return TimeGuy{
+		startTime: time.Now(),
+	}
+}
+
+func (t *TimeGuy) AndTime() {
+	now := time.Now()
+	log.Printf("took %dms", now.Sub(t.startTime).Milliseconds())
 }
