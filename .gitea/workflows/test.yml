@@ -6,26 +6,39 @@ on:
       - master
   
 jobs:
+  find_test:
+    name: Assess the "situation"
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      matrix: ${{ steps.matrix.outputs.matrix }}
+    permissions:
+      contents: read
+    env:
+      YEARS: "2026" # comma-separated
+    steps:
+    - name: Checkout repository
+      uses: &checkout actions/checkout@v7
+    
+    - name: Define unit testing matrix
+      id: matrix
+      run: ./matrix_maker/distribution/golang.js >> "$GITHUB_OUTPUT"
 
   go_test:
     name: Unit tests
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    needs:
+      - find_test
     strategy:
       fail-fast: true
-      matrix:
-        year:
-          - '2026'
-        day:
-          - '01'
-          - '02'
-          - '03'
+      matrix: ${{ fromJson(needs.find_test.outputs.matrix) }}
     permissions:
       contents: read
 
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v7
+      uses: *checkout
     
     - name: Set up golang
       uses: actions/setup-go@v7
@@ -34,4 +47,4 @@ jobs:
         cache: false
     
     - name: Run tests
-      run: go test "${{ matrix.year }}/${{ matrix.day }}/dec${{ matrix.day }}.go" "${{ matrix.year }}/${{ matrix.day }}/dec${{ matrix.day }}_test.go"
+      run: go test ${{ matrix.args }}

@@ -1,0 +1,27 @@
+{
+  "name": "matrix_maker",
+  "version": "1.0.0",
+  "description": "for making action matrices",
+  "main": "index.js",
+  "scripts": {
+    "build": "tsc && chmod +x distribution/*.js"
+  },
+  "author": "Cory Sanin",
+  "license": "Unlicense",
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.26.0",
+      "onFail": "download"
+    }
+  },
+  "packageManager": "pnpm@12.26.0",
+  "type": "module",
+  "devDependencies": {
+    "@sindresorhus/tsconfig": "^9.0.0",
+    "@types/node": "^26.6.11"
+  },
+  "dependencies": {
+    "typescript": "^7.0.2"
+  }
+}
