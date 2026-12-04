@@ -26,6 +26,8 @@ for (let i = 0; i < dirNames.length; i++) {
     });
 }
 
-console.log(JSON.stringify({
+const outputValue = JSON.stringify({
     args: outputParams
-}));
+});
+
+console.log(`matrix=${outputValue}`);

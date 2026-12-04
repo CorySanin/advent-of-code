@@ -20,7 +20,8 @@ for (let i = 0; i < dirNames.length; i++) {
         outputParams.push(`"${path.join(parent, c.name, `dec${c.name}.go`)}" "${path.join(parent, c.name, `dec${c.name}_test.go`)}"`);
     });
 }
-console.log(JSON.stringify({
+const outputValue = JSON.stringify({
     args: outputParams
-}));
+});
+console.log(`matrix=${outputValue}`);
 //# sourceMappingURL=golang.js.map
