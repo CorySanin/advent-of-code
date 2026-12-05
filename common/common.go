@@ -3,6 +3,7 @@ package common
 import (
 	"log"
 	"os"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -25,6 +26,16 @@ func ReadFile() string {
 
 func GetLines(input string) []string {
 	return strings.Split(input, "\n")
+}
+
+func GetTokens(input string) []string {
+	return strings.Split(input, " ")
+}
+
+func ParseInt(str string) int {
+	i, err := strconv.Atoi(str)
+	Check(err)
+	return i
 }
 
 type TimeGuy struct {
