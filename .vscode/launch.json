@@ -9,8 +9,8 @@
             "type": "go",
             "request": "launch",
             "mode": "auto",
-            "program": "${workspaceRoot}/2026/03/dec03.go",
-            "args": ["2026/03/example12.txt"],
+            "program": "${workspaceRoot}/2026/05/dec05.go",
+            "args": ["2026/05/input.txt"],
             "cwd": "${workspaceRoot}",
             "buildFlags": "-tags fts5"
         }
