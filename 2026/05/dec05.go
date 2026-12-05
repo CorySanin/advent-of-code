@@ -20,9 +20,10 @@ const (
 )
 
 type FancyButtonsManager struct {
-	buttons   []FancyButton
-	firstable []FancyButton
-	results   map[string]int
+	buttons    []FancyButton
+	firstable  []FancyButton
+	results    map[string]int
+	revResults map[int]string
 }
 
 func intPow(a int, b int) int {
@@ -41,20 +42,24 @@ func seqToString(seq []FancyButton) string {
 	return str.String()
 }
 
-func resolveSequence(seq []FancyButton) int {
-	res := 0
-	for _, b := range seq {
-		res = b.f(res)
-	}
-	return res
+func (bm *FancyButtonsManager) resolveSequence(seq []FancyButton) int {
+	// res := 0
+	prev := bm.results[seqToString(seq[0:len(seq)-1])]
+	return seq[len(seq)-1].f(prev)
+	// for _, b := range seq {
+	// 	res = b.f(res)
+	// }
+	// return res
 }
 
 func (bm *FancyButtonsManager) calcResults(maxButts int) {
 	buttonCount := len(bm.buttons)
 	bm.results = make(map[string]int)
+	bm.revResults = make(map[int]string)
 	for _, startOp := range bm.firstable {
 		start := startOp.f(0)
 		bm.results[startOp.name] = start
+		bm.revResults[start] = startOp.name
 
 		for x := 0; x < intPow(buttonCount, maxButts-1); x++ {
 			sequence := append(make([]FancyButton, 0), startOp)
@@ -63,9 +68,9 @@ func (bm *FancyButtonsManager) calcResults(maxButts int) {
 				op := bm.buttons[rem%buttonCount]
 				sequence = append(sequence, op)
 				key := seqToString(sequence)
-				res := resolveSequence(sequence)
+				res := bm.resolveSequence(sequence)
 				bm.results[key] = res
-				log.Printf("%s: %d", key, res)
+				bm.revResults[res] = key
 				if res == 0 || res == start {
 					break
 				}
@@ -75,16 +80,44 @@ func (bm *FancyButtonsManager) calcResults(maxButts int) {
 	}
 }
 
+func (bm *FancyButtonsManager) calcAllResults() {
+	buttonCount := len(bm.buttons)
+	bm.results = make(map[string]int)
+	bm.revResults = make(map[int]string)
+	bm.revResults[0] = ""
+	for _, startOp := range bm.firstable {
+		start := startOp.f(0)
+		bm.results[startOp.name] = start
+		bm.revResults[start] = startOp.name
+
+		sequence := append(make([]FancyButton, 0), startOp)
+		for {
+			for j := 0; j < buttonCount; {
+				op := bm.buttons[j]
+				sequence = append(sequence, op)
+				key := seqToString(sequence)
+				res := bm.resolveSequence(sequence)
+				bm.results[key] = res
+				_, exists := bm.revResults[res]
+				bm.revResults[res] = key
+				if exists {
+					j = sequence[len(sequence)-1].index + 1
+					sequence = sequence[0 : len(sequence)-1]
+				} else {
+					j = 0
+				}
+			}
+			if len(sequence) == 0 {
+				break
+			}
+			sequence = sequence[0 : len(sequence)-1]
+		}
+	}
+}
+
 func (bm *FancyButtonsManager) sumResults(print bool) int {
-	unique := make(map[int]string)
-	for seq, num := range bm.results {
-		unique[num] = seq
-	}
-	if print {
-		log.Print("---------------------")
-	}
 	total := 0
-	for num, seq := range unique {
+	for num, seq := range bm.revResults {
 		if print {
 			log.Printf("%d: %s", num, seq)
 		}
@@ -98,9 +131,10 @@ type FancyButton struct {
 	op        int
 	f         func(int) int
 	firstable bool
+	index     int
 }
 
-func identifyOp(button string) FancyButton {
+func identifyOp(button string, index int) FancyButton {
 	runes := []rune(button)
 	op := NOP
 	f := func(curr int) int {
@@ -112,7 +146,11 @@ func identifyOp(button string) FancyButton {
 		op = MULTI
 		i := common.ParseInt(string(runes[2 : len(runes)-1]))
 		f = func(curr int) int {
-			return curr * i
+			res := curr * i
+			if res > 9999 {
+				return curr
+			}
+			return res
 		}
 	} else if runes[1] == rune('/') {
 		op = DIV
@@ -143,7 +181,11 @@ func identifyOp(button string) FancyButton {
 		op = OCT
 		f = func(curr int) int {
 			oct_value := fmt.Sprintf("%o", curr)
-			return common.ParseInt(oct_value)
+			res := common.ParseInt(oct_value)
+			if res > 9999 {
+				return curr
+			}
+			return res
 		}
 	} else {
 		op = NUM
@@ -151,7 +193,11 @@ func identifyOp(button string) FancyButton {
 		firstable = true
 		f = func(curr int) int {
 			str := strconv.Itoa(curr)
-			return common.ParseInt(str + val)
+			res := common.ParseInt(str + val)
+			if res > 9999 {
+				return curr
+			}
+			return res
 		}
 	}
 
@@ -160,6 +206,7 @@ func identifyOp(button string) FancyButton {
 		op:        op,
 		f:         f,
 		firstable: firstable,
+		index:     index,
 	}
 }
 
@@ -167,8 +214,8 @@ func makeFancyButtonsManager(buttons []string) FancyButtonsManager {
 	fancyButtons := make([]FancyButton, 0)
 	firstable := make([]FancyButton, 0)
 
-	for _, str := range buttons {
-		button := identifyOp(str)
+	for i, str := range buttons {
+		button := identifyOp(str, i)
 		fancyButtons = append(fancyButtons, button)
 		if button.firstable {
 			firstable = append(firstable, button)
@@ -184,14 +231,21 @@ func makeFancyButtonsManager(buttons []string) FancyButtonsManager {
 func solvePuzzle1(input []string) int {
 	bm := makeFancyButtonsManager(input)
 	bm.calcResults(3)
-	return bm.sumResults(true)
+	return bm.sumResults(false)
 }
 
-// func solvePuzzle2(lines []string) int {
-// }
+func solvePuzzle2(input []string) int {
+	bm := makeFancyButtonsManager(input)
+	bm.calcAllResults()
+	return bm.sumResults(false)
+}
 
 func main() {
 	lines := common.GetLines(common.ReadFile())
+	timer := common.StartTime()
 	log.Printf("answer 1: %d", solvePuzzle1(common.GetTokens(lines[0])))
-	// log.Printf("answer 2: %d", solvePuzzle2(lines))
+	timer.AndTime()
+	timer = common.StartTime()
+	log.Printf("answer 2: %d", solvePuzzle2(common.GetTokens(lines[0])))
+	timer.AndTime()
 }

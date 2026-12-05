@@ -42,3 +42,23 @@ func TestSolvePuzzle1(t *testing.T) {
 		})
 	}
 }
+
+func TestSolvePuzzle2(t *testing.T) {
+
+	tests := []struct {
+		name  string
+		want  int
+		input string
+	}{
+		{"example data", 35332647, testData},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			actual := solvePuzzle2(common.GetTokens(common.GetLines(tt.input)[0]))
+			if actual != tt.want {
+				t.Errorf("exected %d, got %d", tt.want, actual)
+			}
+		})
+	}
+}
