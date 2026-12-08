@@ -1,0 +1,13 @@
+{
+  "extends": "@sindresorhus/tsconfig",
+  "compilerOptions": {
+    "exactOptionalPropertyTypes": true,
+    "esModuleInterop": true,
+    "sourceMap": true,
+    "rootDir": "./",
+    "outDir": "./distribution",
+    "types": ["node"],
+    "strictNullChecks": true,
+  },
+  "exclude": ["**/*.spec.ts", "distribution/**/*"]
+}

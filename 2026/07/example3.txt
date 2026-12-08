@@ -1,0 +1,5 @@
+A is at 5547,-103
+C is -20,32 from B
+C is between A and mysterious
+X is -99,-842 from mysterious
+B is +128,+0 from A

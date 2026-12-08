@@ -1,0 +1,29 @@
+{
+  "name": "07",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "build": "tsc"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.26.0",
+      "onFail": "download"
+    }
+  },
+  "packageManager": "pnpm@12.26.0",
+  "type": "module",
+  "devDependencies": {
+    "@sindresorhus/tsconfig": "^9.0.0",
+    "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "@lume/kiwi": "^0.4.4",
+    "@types/node": "^26.6.11"
+  }
+}
