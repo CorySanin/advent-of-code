@@ -101,3 +101,5 @@ public
 # custom .gitignore
 **/distribution/*
 !**/distribution/*.js
+instructions.html
+instructions_files/

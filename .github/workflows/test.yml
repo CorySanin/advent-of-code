@@ -31,7 +31,7 @@ jobs:
     needs:
       - find_test
     strategy:
-      fail-fast: true
+      fail-fast: false
       matrix: ${{ fromJson(needs.find_test.outputs.matrix) }}
     permissions:
       contents: read
