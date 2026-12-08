@@ -32,6 +32,18 @@ func GetTokens(input string) []string {
 	return strings.Split(input, " ")
 }
 
+func ReadIni(input []string, delimiter string) map[string]string {
+	ini := make(map[string]string)
+	for _, line := range input {
+		parts := strings.Split(line, delimiter)
+		if len(parts) != 2 {
+			log.Fatalf("malformed ini line: %s", line)
+		}
+		ini[parts[0]] = strings.TrimSpace(parts[1])
+	}
+	return ini
+}
+
 func ParseInt(str string) int {
 	i, err := strconv.Atoi(str)
 	Check(err)
