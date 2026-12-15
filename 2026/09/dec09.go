@@ -19,15 +19,17 @@ const (
 )
 
 type Tile struct {
-	occupied bool
+	occupied int
 	top      bool
 	right    bool
 	bottom   bool
 	left     bool
+	x        int
+	y        int
 }
 
 var OBSRUCTION = new(Tile{
-	occupied: true,
+	occupied: 2,
 })
 
 func makeTile(ch rune) *Tile {
@@ -36,37 +38,37 @@ func makeTile(ch rune) *Tile {
 		return new(Tile{})
 	case VRTICAL_R:
 		return new(Tile{
-			occupied: true,
+			occupied: 2,
 			top:      true,
 			bottom:   true,
 		})
 	case HRIZNTL_R:
 		return new(Tile{
-			occupied: true,
+			occupied: 2,
 			left:     true,
 			right:    true,
 		})
 	case TOPLEFT_R:
 		return new(Tile{
-			occupied: true,
+			occupied: 2,
 			top:      true,
 			left:     true,
 		})
 	case TOPRITE_R:
 		return new(Tile{
-			occupied: true,
+			occupied: 2,
 			top:      true,
 			right:    true,
 		})
 	case BOTLEFT_R:
 		return new(Tile{
-			occupied: true,
+			occupied: 2,
 			bottom:   true,
 			left:     true,
 		})
 	case BOTRITE_R:
 		return new(Tile{
-			occupied: true,
+			occupied: 2,
 			bottom:   true,
 			right:    true,
 		})
@@ -76,7 +78,7 @@ func makeTile(ch rune) *Tile {
 }
 
 func (t *Tile) toRune() rune {
-	if !t.occupied {
+	if t.occupied == 0 {
 		return DAMAGED_R
 	} else if t.top && t.bottom {
 		return VRTICAL_R
@@ -90,8 +92,10 @@ func (t *Tile) toRune() rune {
 		return TOPRITE_R
 	} else if t.top && t.left {
 		return TOPLEFT_R
+	} else if t.occupied == 2 {
+		return OBSTRCT_R
 	}
-	return OBSTRCT_R
+	return rune('@')
 }
 
 func (t *Tile) reset() {
@@ -99,6 +103,23 @@ func (t *Tile) reset() {
 	t.right = false
 	t.top = false
 	t.bottom = false
+}
+
+func (t *Tile) connections() int {
+	con := 0
+	if t.left {
+		con++
+	}
+	if t.right {
+		con++
+	}
+	if t.top {
+		con++
+	}
+	if t.bottom {
+		con++
+	}
+	return con
 }
 
 func (t *Tile) basePrintTime() int {
@@ -119,21 +140,33 @@ func (t *Tile) basePrintTime() int {
 }
 
 type PCB struct {
-	board  []*Tile
-	width  int
-	height int
+	board    []*Tile
+	width    int
+	height   int
+	expected int
 }
 
 func makePCB(input []string) *PCB {
 	pcb := new(PCB{
-		width:  len(input[0]),
-		height: len(input),
+		width:    len(input[0]),
+		height:   len(input),
+		expected: 0,
 	})
 	board := make([]*Tile, pcb.height*pcb.width)
 	for i, ch := range strings.Join(input, "") {
 		board[i] = makeTile(ch)
+		if ch != OBSTRCT_R {
+			pcb.expected++
+		}
 	}
 	pcb.board = board
+	for x := range pcb.width {
+		for y := range pcb.height {
+			t := pcb.getElement(x, y)
+			t.x = x
+			t.y = y
+		}
+	}
 	return pcb
 }
 
@@ -144,7 +177,7 @@ func (pcb *PCB) fillGrid() {
 		for x := range pcb.width {
 			for y := range pcb.height {
 				tile := pcb.getElement(x, y)
-				if tile.occupied {
+				if tile.occupied == 2 {
 					continue
 				}
 				potentials := 0
@@ -172,28 +205,28 @@ func (pcb *PCB) fillGrid() {
 					tile.reset()
 					continue
 				} else if potentials == 2 {
-					tile.occupied = true
+					tile.occupied = potentials
 					insertions++
 					continue
 				}
-				if !left.occupied {
+				if left.occupied == 0 {
 					potentials++
 					tile.left = true
 				}
-				if !right.occupied {
+				if right.occupied == 0 {
 					potentials++
 					tile.right = true
 				}
-				if !top.occupied {
+				if top.occupied == 0 {
 					potentials++
 					tile.top = true
 				}
-				if !bottom.occupied {
+				if bottom.occupied == 0 {
 					potentials++
 					tile.bottom = true
 				}
 				if potentials == 2 {
-					tile.occupied = true
+					tile.occupied = potentials
 					insertions++
 				} else {
 					tile.reset()
@@ -201,6 +234,121 @@ func (pcb *PCB) fillGrid() {
 			}
 		}
 	}
+}
+
+func (pcb *PCB) Extend() {
+	for x := range pcb.width {
+		for y := range pcb.height {
+			t := pcb.getElement(x, y)
+			if t.occupied >= 2 {
+				continue
+			}
+			t.top = t.top || pcb.getElement(x, y-1).bottom
+			t.bottom = t.bottom || pcb.getElement(x, y+1).top
+			t.right = t.right || pcb.getElement(x+1, y).left
+			t.left = t.left || pcb.getElement(x-1, y).right
+			t.occupied = t.connections()
+		}
+	}
+}
+
+func (pcb *PCB) fillGridV2() {
+	for x := range pcb.width {
+		for y := range pcb.height {
+			t := pcb.getElement(x, y)
+			if t.occupied >= 2 {
+				continue
+			}
+			pcb.Extend()
+			potentials := make([]*Tile, 0)
+			if el := pcb.getElement(x-1, y); !t.left && el.occupied < 2 {
+				potentials = append(potentials, el)
+			}
+			if el := pcb.getElement(x+1, y); !t.right && el.occupied < 2 {
+				potentials = append(potentials, el)
+			}
+			if el := pcb.getElement(x, y-1); !t.top && el.occupied < 2 {
+				potentials = append(potentials, el)
+			}
+			if el := pcb.getElement(x, y+1); !t.bottom && el.occupied < 2 {
+				potentials = append(potentials, el)
+			}
+			if len(potentials) == 0 {
+				continue
+			}
+
+			np := make([]*Tile, 0)
+			for _, el := range potentials {
+				if el.occupied == 0 {
+					np = append(np, el)
+					continue
+				}
+
+				if loop := pcb.loopSize(el.x, el.y, t); loop < 0 || loop >= pcb.expected {
+					np = append(np, el)
+				}
+			}
+			potentials = np
+
+			if len(potentials)+t.connections() == 2 {
+				for _, n := range potentials {
+					if n.x == x+1 {
+						t.right = true
+					} else if n.x == x-1 {
+						t.left = true
+					} else if n.y == y+1 {
+						t.bottom = true
+					} else {
+						t.top = true
+					}
+				}
+			}
+		}
+	}
+}
+
+func (pcb *PCB) loopSize(x int, y int, stop *Tile) int {
+	cx := x
+	cy := y
+	l := 0
+	prev := stop
+	for {
+		t := pcb.getElement(cx, cy)
+		l++
+		if t.occupied < 1 {
+			return -1
+		}
+		if l > pcb.expected {
+			pcb.showGrid()
+			log.Panic("INFINITE LOOP CREATED")
+		}
+		if t == stop {
+			break
+		}
+		if t.left && pcb.getElement(cx-1, cy) != prev {
+			cx = cx - 1
+		} else if t.right && pcb.getElement(cx+1, cy) != prev {
+			cx = cx + 1
+		} else if t.top && pcb.getElement(cx, cy-1) != prev {
+			cy = cy - 1
+		} else if t.bottom && pcb.getElement(cx, cy+1) != prev {
+			cy = cy + 1
+		} else {
+			return -1
+		}
+		prev = t
+	}
+	return l
+}
+
+func (pcb *PCB) isComplete() bool {
+	for _, t := range pcb.board {
+		if t.bottom {
+			return pcb.expected == pcb.loopSize(t.x, t.y+1, t)
+		}
+	}
+
+	return false
 }
 
 func (pcb *PCB) GetPrintTime() int {
@@ -246,7 +394,15 @@ func solvePuzzle1(input []string) int {
 }
 
 func solvePuzzle2(input []string) int {
-	return len(input)
+	pcb := makePCB(input)
+	pcb.fillGrid()
+	for {
+		pcb.fillGridV2()
+		if pcb.isComplete() {
+			break
+		}
+	}
+	return pcb.GetPrintTime()
 }
 
 func main() {

@@ -78,3 +78,14 @@ func (t *TimeGuy) AndTime() {
 	now := time.Now()
 	log.Printf("took %dms", now.Sub(t.startTime).Milliseconds())
 }
+
+func PadString(str string, minWidth int) string {
+	if len(str) >= minWidth {
+		return str
+	}
+	padding := make([]rune, 0)
+	for len(padding)+len(str) < minWidth {
+		padding = append(padding, rune(' '))
+	}
+	return string(padding) + str
+}
