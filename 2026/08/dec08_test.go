@@ -29,9 +29,9 @@ func TestSolvePuzzleBothParts(t *testing.T) {
 		part2only bool
 	}{
 		{"example data", "dceacbed", testData, false},
-		// {"example data 2", "edebcaac", testData2, true},
+		{"example data 2", "edebcaac", testData2, true},
 		{"input data", "sjgdckfjgdpsdcsj", realData, false},
-		// {"input data, part 2", "", realData2, true},
+		{"input data, part 2", "dgdpskfjgcdpskfj", realData2, true},
 	}
 
 	for _, tt := range tests {

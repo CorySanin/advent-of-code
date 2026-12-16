@@ -19,19 +19,6 @@ func solvePuzzle1(input []string) string {
 	current := []rune(ini[SEED])
 	start := common.ParseInt(ini[PASS_START])
 	passLen := common.ParseInt(ini[PASS_LEN])
-	for i := 1; len(current) < start+passLen; i++ {
-		part := slices.Clone(current[(i - 1) : (2*i)-1])
-		slices.Reverse(part)
-		current = append(current, part...)
-	}
-	return string(current[start-1 : start+passLen-1])
-}
-
-func solvePuzzle2(input []string) string {
-	ini := common.ReadIni(input, ":")
-	current := []rune(ini[SEED])
-	start := common.ParseInt(ini[PASS_START])
-	passLen := common.ParseInt(ini[PASS_LEN])
 	fullLen := len(current)
 	partM1 := current
 	partM0 := current
@@ -39,7 +26,7 @@ func solvePuzzle2(input []string) string {
 	cutoff := 0
 	for i := 1; true; i++ {
 		triNum := (i * (i + 1)) / 2
-		if triNum > start+passLen {
+		if triNum+len(current) > start+passLen {
 			cutoff = i
 			break
 		}
@@ -65,6 +52,42 @@ func solvePuzzle2(input []string) string {
 	}
 	calcIndex := len(haystack) - fromEnd
 	return string(haystack[calcIndex-1 : calcIndex+passLen-1])
+}
+
+func solvePuzzle2(input []string) string {
+	ini := common.ReadIni(input, ":")
+	seed := []rune(ini[SEED])
+	passLen := common.ParseInt(ini[PASS_LEN])
+	start := common.ParseInt(ini[PASS_START]) - 1
+	end := start + passLen
+	output := ""
+
+	for index := start; index < end; index++ {
+		x := index
+		for {
+			if x < len(seed) {
+				break
+			}
+
+			tWidth := 0
+			for i := 1; true; i++ {
+				triNum := (i * (i + 1)) / 2
+				if triNum+len(seed) > x {
+					tWidth = i
+					break
+				}
+			}
+			tSize := ((tWidth * (tWidth + 1)) / 2) + len(seed)
+			log.Printf("x: %d", x)
+			log.Printf("tWidth: %d", tWidth)
+			log.Printf("tSize: %d", tSize)
+			x = tSize - x + tWidth - 2
+			log.Printf("next x guess: %d <===", x)
+		}
+		output = output + string(seed[x])
+	}
+
+	return output
 }
 
 func main() {
