@@ -32,15 +32,12 @@ func solvePuzzle1(input []string) string {
 		}
 	}
 
-	log.Printf("cutoff: %d", cutoff)
-
 	for i := 1; fullLen < start+passLen; i++ {
 		part := slices.Clone(current[0:i])
 		fullLen += i
 		slices.Reverse(part)
 		if i <= cutoff {
 			current = append(current[1:], part...)
-			log.Printf("current slice length: %d", len(current))
 		}
 		partM1 = partM0
 		partM0 = part
@@ -78,11 +75,7 @@ func solvePuzzle2(input []string) string {
 				}
 			}
 			tSize := ((tWidth * (tWidth + 1)) / 2) + len(seed)
-			log.Printf("x: %d", x)
-			log.Printf("tWidth: %d", tWidth)
-			log.Printf("tSize: %d", tSize)
 			x = tSize - x + tWidth - 2
-			log.Printf("next x guess: %d <===", x)
 		}
 		output = output + string(seed[x])
 	}
@@ -93,9 +86,6 @@ func solvePuzzle2(input []string) string {
 func main() {
 	lines := common.GetLines(strings.TrimSpace(common.ReadFile()))
 	timer := common.StartTime()
-	// log.Printf("answer 1: %s", solvePuzzle1(lines))
-	timer.AndTime()
-	timer = common.StartTime()
-	log.Printf("answer 2: %s", solvePuzzle2(lines))
+	log.Printf("answer: %s", solvePuzzle2(lines))
 	timer.AndTime()
 }
