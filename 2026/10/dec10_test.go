@@ -23,7 +23,7 @@ func TestSolvePuzzle1(t *testing.T) {
 	}{
 		{"example, single area", 28, testData},
 		{"example, multi area", 48384, testData2},
-		{"input data", 1555, realData},
+		{"input data", 41733120000, realData},
 	}
 
 	for _, tt := range tests {
