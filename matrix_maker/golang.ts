@@ -18,12 +18,23 @@ for (let i = 0; i < dirNames.length; i++) {
     const children = await fsp.readdir(parent, {
         withFileTypes: true
     });
-    children.forEach(c => {
-        if (!c.isDirectory()) {
-            return;
+    for (let i = 0; i < children.length; i++) {
+        const c = children[i]!;
+        const fname = path.join(parent, c.name, `dec${c.name}.go`);
+        if (!c.isDirectory() || !(await fileExists(fname))) {
+            continue;
         }
-        outputParams.push(`"${path.join(parent, c.name, `dec${c.name}.go`)}" "${path.join(parent, c.name, `dec${c.name}_test.go`)}"`);
-    });
+        outputParams.push(`"${fname}" "${path.join(parent, c.name, `dec${c.name}_test.go`)}"`);
+    }
+}
+
+async function fileExists(f: string) {
+    try {
+        await fsp.stat(f);
+        return true
+    } catch {
+        return false
+    }
 }
 
 const outputValue = JSON.stringify({
