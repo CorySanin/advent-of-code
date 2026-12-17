@@ -69,9 +69,13 @@ type TimeGuy struct {
 }
 
 func StartTime() TimeGuy {
-	return TimeGuy{
-		startTime: time.Now(),
-	}
+	t := TimeGuy{}
+	t.Reset()
+	return t
+}
+
+func (t *TimeGuy) Reset() {
+	t.startTime = time.Now()
 }
 
 func (t *TimeGuy) AndTime() {
